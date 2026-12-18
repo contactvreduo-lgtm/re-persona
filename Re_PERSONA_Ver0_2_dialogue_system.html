@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#171321">
+<title>Re:PERSONA Ver.0.2</title>
+<style>
+:root{--bg:#171321;--panel:#242033;--panel2:#302a43;--text:#f7f2ff;--muted:#bcb3ca;--pink:#ed91c9;--purple:#ad83f5;--blue:#8cafff;--line:#514762}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#302344 0,#171321 58%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",Meiryo,sans-serif;line-height:1.65}
+.app{max-width:720px;margin:auto;padding:22px 16px 40px}.top{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:12px;letter-spacing:.12em}.logo{font-size:34px;font-weight:850;letter-spacing:.06em;margin:24px 0 0}.logo span{background:linear-gradient(90deg,var(--purple),var(--pink));background-clip:text;color:transparent}.sub{color:#c9bfd5;margin:0 0 22px}.panel{background:linear-gradient(145deg,#29233a,#211d2d);border:1px solid #514762;border-radius:22px;padding:20px;margin:14px 0;box-shadow:0 12px 32px #08061155}.tag{display:inline-block;border-radius:99px;padding:4px 10px;background:#493454;color:#f2c8e8;font-size:12px;margin:0 6px 8px 0}.muted{color:var(--muted)}h1,h2,h3,p{margin-top:0}h2{font-size:21px;margin-bottom:8px}h3{font-size:16px;margin-bottom:6px}.field{width:100%;padding:14px;border:1px solid #625674;border-radius:13px;background:#171421;color:white;font-size:17px;margin:8px 0 14px}button{border:0;border-radius:13px;padding:14px 16px;font-weight:750;font-size:15px;color:#21172d;background:linear-gradient(100deg,var(--purple),var(--pink));width:100%;margin:6px 0;cursor:pointer}button.secondary{background:#403950;color:#f7f2ff;border:1px solid #5c526c}button.ghost{background:transparent;color:#e8dff4;border:1px solid #5c526c}.row{display:flex;gap:8px}.row button{flex:1}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.stat{background:#191624;border:1px solid #433a53;border-radius:13px;padding:10px}.stat b{display:block;font-size:13px;color:#d9cce8}.stat strong{font-size:21px}.bar{height:6px;border-radius:8px;background:#40394d;margin-top:5px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--purple),var(--pink))}.character{display:flex;gap:13px;align-items:center}.avatar{width:68px;height:84px;border-radius:15px;background:linear-gradient(145deg,#56436e,#292337);display:grid;place-items:center;font-size:34px;flex-shrink:0;border:1px solid #75618b}.character small{color:var(--muted)}.dialogue{background:#171421;border:1px solid #4d435d;border-radius:16px;padding:16px;margin:12px 0}.speaker{color:var(--pink);font-weight:800;margin-bottom:5px}.choice{background:#363047;color:#fff;border:1px solid #5b506d;text-align:left}.choice:active{transform:scale(.99)}.nav{display:flex;gap:7px;margin:12px 0}.nav button{font-size:12px;padding:10px 4px}.hide{display:none!important}.event{color:#d7c6ed;font-size:13px}.foot{text-align:center;color:#8f859e;font-size:11px;margin-top:22px}
+@media(min-width:600px){.stats{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body><main class="app">
+<div class="top"><span>INTERACTIVE STORY / PROTOTYPE</span><span id="dayLabel">DAY 01 / 03</span></div>
+<div class="logo">Re:<span>PERSONA</span></div><p class="sub">― 彼女たちと紡ぐ、もうひとつの日常 ― <span class="muted">Ver.0.2</span></p>
+
+<section id="start" class="panel">
+<span class="tag">無料試作版</span><span class="tag">登場人物は全員成人</span>
+<h2>新しい日常が、始まる。</h2>
+<p>共同生活サポート施設の新しい管理人となったあなた。美月、ひより、凛との会話と選択を重ね、少しずつ関係を築いていこう。</p>
+<label for="playerName" class="muted">主人公の名前</label>
+<input id="playerName" class="field" maxlength="12" value="ユウ">
+<button onclick="begin()">ゲームを始める</button>
+<button class="secondary" onclick="loadGame()">セーブデータを読み込む</button>
+</section>
+
+<section id="game" class="hide">
+<div class="panel">
+<div class="row" style="align-items:center;justify-content:space-between"><div><span class="tag" id="dayTag">1日目</span><span class="tag" id="timeTag">朝</span></div><span class="muted" id="actionCount">行動 0 / 3</span></div>
+<h2 id="sceneTitle">朝の共有スペース</h2>
+<p id="sceneText">新しい一日が始まった。</p>
+<div id="dialogueBox" class="dialogue hide"><div class="speaker" id="speaker"></div><div id="dialogueText"></div></div>
+<div id="choices"></div>
+<div id="statusBox" class="panel" style="padding:14px;margin-top:16px">
+<h3>関係ステータス</h3><div id="stats" class="stats"></div>
+</div>
+<div class="row"><button class="secondary" onclick="saveGame()">セーブ</button><button class="secondary" onclick="showProfiles()">プロフィール</button></div>
+</div>
+<div class="panel"><h3>今日の記録</h3><div id="log" class="event">まだ記録はありません。</div></div>
+</section>
+
+<section id="profile" class="panel hide">
+<h2>キャラクタープロフィール</h2><div id="profiles"></div>
+<button class="secondary" onclick="backToGame()">ゲームに戻る</button>
+</section>
+<section id="ending" class="panel hide"><h2 id="endingTitle">3日間の記録</h2><p id="endingText"></p><button onclick="restart()">最初から遊ぶ</button></section>
+<p class="foot">Re:PERSONA is an original prototype. Character art will be added in a later build.</p>
+</main>
+<script>
+const people={
+ mizuki:{name:"白石 美月",age:24,job:"会社員",desc:"知的で慎重。人に頼ることが少し苦手。",color:"#c6a2ff",icon:"👓",stats:{trust:0,close:0,ind:0,stress:25},
+  lines:{
+   listen:["……話を聞いてくれるんですね。実は、最近少しだけ仕事のことで悩んでいて。","あなたになら、もう少し話してもいい気がします。"],
+   support:["ありがとうございます。無理に頑張らなくてもいいと言われると、少し安心します。","あなたの言葉、思っていたより心に残りました。"],
+   space:["気遣ってくれてありがとう。少し一人で整理してみますね。","自分の時間も大切にできるようになってきました。"],
+   low:"あの……私、まだ少し緊張していて。ゆっくり話せたら嬉しいです。",
+   high:"あなたと話す時間は、私にとって大切なものになっています。"
+  }},
+ hiyori:{name:"桜庭 ひより",age:22,job:"フリーランス",desc:"明るく人懐っこい。自分の将来について模索中。",color:"#f3a6c9",icon:"🌸",stats:{trust:0,close:0,ind:0,stress:20},
+  lines:{
+   listen:["えへへ、聞いてくれるの？今日はね、ちょっと嬉しいことがあったんだ！","こういう何でもない話、聞いてもらえるのって好きだな。"],
+   support:["わっ、元気出た！よーし、もうちょっと頑張っちゃおうかな！","あなたが応援してくれると、なんだか自信が湧いてくるよ。"],
+   space:["そっか、ひとりでやってみるね！困ったらちゃんと相談するよ。","自分でできたよ！見ててくれてありがとう。"],
+   low:"ねえねえ、今ちょっとだけ時間ある？おしゃべりしよっ！",
+   high:"あなたといると自然体でいられるんだ。これってすごいことだよね！"
+  }},
+ rin:{name:"黒瀬 凛",age:26,job:"デザイナー",desc:"クールで自立心が強い。自分のペースを大切にする。",color:"#9db9ff",icon:"❄️",stats:{trust:0,close:0,ind:0,stress:18},
+  lines:{
+   listen:["悩みというほどじゃない。ただ、考えを言葉にすると整理できることもある。","……聞いてくれて助かった。こういうのも悪くない。"],
+   support:["気遣いは受け取っておく。必要以上に心配しなくていい。","あなたの言葉、意外と的確ね。覚えておく。"],
+   space:["ありがとう。自分のペースで進めるわ。その方が性に合っている。","任せてもらえるとやりやすい。結果で返すわ。"],
+   low:"用があるなら聞く。無理に話題を作らなくてもいいわ。",
+   high:"あなたには、少しだけ本音を話してもいいと思っている。"
+  }}
+};
+const state={day:1,action:0,player:"ユウ",time:0,turn:0,log:[],selected:"mizuki",done:false};
+const keys=["trust","close","ind","stress"], labels={trust:"信頼",close:"親密",ind:"自立",stress:"ストレス"};
+const times=["朝","昼","夜"];
+function $(id){return document.getElementById(id)}
+function begin(){state.player=$("playerName").value.trim()||"ユウ";$("start").classList.add("hide");$("game").classList.remove("hide");render("start")}
+function render(kind){
+ $("dayLabel").textContent=`DAY ${String(state.day).padStart(2,"0")} / 03`;
+ $("dayTag").textContent=`${state.day}日目`; $("timeTag").textContent=times[state.time];
+ $("actionCount").textContent=`行動 ${state.action} / 3`;
+ if(kind==="start"){ $("sceneTitle").textContent="朝の共有スペース";$("sceneText").textContent=`${state.player}としての新しい生活が始まった。3人と少しずつ話してみよう。`; }
+ renderStats();$("log").innerHTML=state.log.length?state.log.slice(-5).map(x=>"・"+x).join("<br>"):"まだ記録はありません。";
+ if(state.action>=3){$("choices").innerHTML='<button onclick="nextDay()">一日を終える</button>';return}
+ showActionChoices();
+}
+function renderStats(){
+ $("stats").innerHTML=Object.entries(people).map(([id,p])=>`<div class="stat"><b>${p.name}</b>${keys.map(k=>`<div style="font-size:11px;margin-top:5px">${labels[k]} <strong style="font-size:14px;float:right">${p.stats[k]}</strong><div class="bar"><i style="width:${p.stats[k]}%"></i></div></div>`).join("")}</div>`).join("");
+}
+function showActionChoices(){
+ const options=[["listen","話を聞く","相手の気持ちに耳を傾ける"],["support","励ます","前向きになれる言葉をかける"],["space","見守る","相手のペースを尊重する"]];
+ $("choices").innerHTML=Object.entries(people).map(([id,p])=>`<div class="character" style="margin:12px 0"><div class="avatar">${p.icon}</div><div><b>${p.name}</b><br><small>${p.age}歳・${p.job}</small></div></div><div class="row">${options.map(([key,title,desc])=>`<button class="choice" onclick="act('${id}','${key}')">${title}<small style="display:block;font-weight:400;color:#c9bfd5">${desc}</small></button>`).join("")}</div>`).join("");
+}
+function act(id,kind){
+ const p=people[id],n=state.action, t=p.lines[kind];
+ let index=Math.min(Math.floor(p.stats.trust/35),1);
+ let line=t[index];
+ if(p.stats.trust>=55&&p.stats.close>=35)line=p.lines.high;
+ else if(p.stats.trust<15)line=p.lines.low+" "+line;
+ $("speaker").textContent=p.name;$("dialogueText").textContent=line;$("dialogueBox").classList.remove("hide");
+ $("sceneTitle").textContent=`${times[state.time]}・${p.name}との会話`;$("sceneText").textContent=kind==="listen"?"相手の話を遮らず、最後まで聞いた。":kind==="support"?"相手の気持ちを受け止め、励ました。":"相手の意思を尊重し、少し距離を置いて見守った。";
+ const delta={listen:{trust:8,close:5,ind:0,stress:-5},support:{trust:5,close:4,ind:1,stress:-7},space:{trust:4,close:1,ind:7,stress:-3}}[kind];
+ for(const k of keys)p.stats[k]=Math.max(0,Math.min(100,p.stats[k]+delta[k]));
+ state.action++;state.turn++;state.time=Math.min(2,Math.floor(state.action/1));state.log.push(`${state.day}日目 ${p.name}：「${kind==="listen"?"話を聞いた":kind==="support"?"励ました":"見守った"}」`);
+ renderStats();$("actionCount").textContent=`行動 ${state.action} / 3`;
+ $("choices").innerHTML=`<button onclick="continueDay()">次の行動へ</button>`;
+}
+function continueDay(){ $("dialogueBox").classList.add("hide"); if(state.action>=3){$("choices").innerHTML='<button onclick="nextDay()">一日を終える</button>';return} render(); }
+function nextDay(){
+ if(state.day>=3){finish();return}
+ state.day++;state.action=0;state.time=0;$("dialogueBox").classList.add("hide");$("sceneTitle").textContent=`${state.day}日目の朝`; $("sceneText").textContent="新しい朝。昨日の会話が、少しずつ関係に影響している。";render();
+}
+function saveGame(){localStorage.setItem("rep_persona_v02",JSON.stringify({state,people}));alert("セーブしました。");}
+function loadGame(){try{let d=JSON.parse(localStorage.getItem("rep_persona_v02"));if(!d)throw 0;Object.assign(state,d.state);for(const id in people)people[id].stats=d.people[id].stats;$("start").classList.add("hide");$("game").classList.remove("hide");render();}catch(e){alert("セーブデータが見つかりません。");}}
+function showProfiles(){$("game").classList.add("hide");$("profile").classList.remove("hide");$("profiles").innerHTML=Object.values(people).map(p=>`<div class="character" style="margin:18px 0"><div class="avatar">${p.icon}</div><div><b>${p.name}（${p.age}）</b><br><small>${p.job}</small><p class="muted" style="margin:4px 0">${p.desc}</p></div></div>`).join("");}
+function backToGame(){$("profile").classList.add("hide");$("game").classList.remove("hide");}
+function finish(){$("game").classList.add("hide");$("ending").classList.remove("hide");let avg=Object.values(people).reduce((a,p)=>a+p.stats.trust+p.stats.close,0);$("endingTitle").textContent="3日間の共同生活";$("endingText").textContent=`${state.player}と3人の共同生活は、まだ始まったばかり。${avg>180?"少しずつ、互いを理解し始めている。":"これからどんな関係を築いていくのかは、あなた次第。"} この試作版では、会話とステータス変化を体験できるよ。`;}
+function restart(){localStorage.removeItem("rep_persona_v02");location.reload();}
+</script></body></html>
