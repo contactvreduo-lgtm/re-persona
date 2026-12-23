@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#171522">
+<title>Re:PERSONA Ver.1.2</title>
+<style>
+:root{--bg:#171522;--panel:#242235;--panel2:#302d43;--ink:#f6f1ff;--muted:#b9b1ca;--accent:#c49aff;--pink:#f2a6ca;--line:#49445f}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#30263e 0,#171522 48%);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",Meiryo,sans-serif;min-height:100vh}
+.app{max-width:680px;margin:auto;padding:18px 15px 40px}.top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;letter-spacing:.08em}
+h1{font-size:30px;letter-spacing:.08em;margin:20px 0 4px}h1 span{color:var(--pink)}.sub{color:var(--muted);font-size:12px;margin-bottom:20px}
+.card{background:linear-gradient(145deg,#29263a,#211f30);border:1px solid var(--line);border-radius:18px;padding:17px;margin:13px 0;box-shadow:0 12px 35px #0003}
+h2{font-size:19px;margin:0 0 10px}h3{font-size:15px;margin:0 0 5px}.muted{color:var(--muted);font-size:13px;line-height:1.7}
+input{width:100%;background:#171522;color:white;border:1px solid var(--line);border-radius:11px;padding:13px;font-size:16px;margin:8px 0}
+button{border:0;border-radius:12px;padding:14px 15px;background:linear-gradient(110deg,#a77ce8,#e59ac7);color:#20172d;font-weight:700;font-size:15px;width:100%;margin-top:9px;cursor:pointer}
+button.secondary{background:#39354c;color:var(--ink);border:1px solid var(--line)}button:disabled{opacity:.45}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.person{padding:12px 8px;text-align:center;border:1px solid var(--line);border-radius:14px;background:#201e2d;cursor:pointer}.person.active{border:2px solid var(--pink);background:#34283d}.avatar{width:68px;height:68px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;font-size:30px;background:linear-gradient(145deg,#8b719f,#d9a4c2);color:#211a2b}.person:nth-child(2) .avatar{background:linear-gradient(145deg,#bb946e,#f0c6a0)}.person:nth-child(3) .avatar{background:linear-gradient(145deg,#657e9e,#a8b9d2)}
+.tag{font-size:10px;color:var(--pink);margin-top:4px}.barrow{display:grid;grid-template-columns:64px 1fr 28px;gap:8px;align-items:center;font-size:12px;margin:10px 0}.bar{height:7px;background:#151321;border-radius:9px;overflow:hidden}.fill{height:100%;background:linear-gradient(90deg,#9e83e8,#ee9fc7);border-radius:9px}
+.dialogue{font-size:15px;line-height:1.9;white-space:pre-line}.speaker{color:var(--pink);font-weight:700;margin-bottom:7px}.choice{background:#343047;color:var(--ink);border:1px solid #514965;text-align:left;font-weight:500;line-height:1.5}.choice:active{transform:scale(.99)}
+.hidden{display:none!important}.pill{display:inline-block;padding:5px 9px;border-radius:30px;background:#3a3048;color:#eac5e1;font-size:11px;margin-right:5px}.footer{color:#837b96;text-align:center;font-size:11px;margin-top:25px}
+</style>
+</head>
+<body>
+<div class="app">
+ <div class="top"><span>INTERACTIVE STORY / PROTOTYPE</span><span id="dayLabel">DAY 01 / 03</span></div>
+ <h1>Re:<span>PERSONA</span></h1><div class="sub">― 彼女たちと紡ぐ、もうひとつの日常 ―　Ver.1.2</div>
+ <section id="start" class="card">
+  <span class="pill">無料試作版</span><span class="pill">登場人物は全員成人</span>
+  <h2 style="margin-top:14px">新しい日常が、始まる。</h2>
+  <p class="muted">あなたは共同生活サポート施設の新しい管理人。ここで暮らす3人と向き合い、会話と選択を重ねていきます。あなたの接し方で、少しずつ関係が変わります。</p>
+  <label class="muted" for="playerName">主人公の名前</label><input id="playerName" maxlength="12" value="ユウ" placeholder="名前を入力">
+  <button onclick="begin()">ゲームを始める</button><button class="secondary" onclick="loadGame()">セーブデータを読み込む</button>
+ </section>
+ <section id="game" class="hidden">
+  <div class="card">
+   <div class="top"><span id="period">朝・共有リビング</span><span id="actions">行動 1 / 3</span></div>
+   <h2 id="sceneTitle" style="margin-top:12px">最初の朝</h2>
+   <div class="dialogue" id="story"></div>
+  </div>
+  <div class="card">
+   <h3>住人の様子</h3><div id="stats"></div>
+  </div>
+  <div class="card"><h3>心の記録</h3><div id="mindSummary" class="muted">まだ心の記録はありません。</div></div>
+  <div class="card"><h3>暮らしの気配</h3><div id="lifeTrace" class="muted">まだ目立った変化はありません。あなたの知らない時間にも、住人たちの生活は続いています。</div></div>
+  <div class="card" id="choices"></div>
+  <button class="secondary" onclick="saveGame()">セーブする</button>
+  <button class="secondary" onclick="showStatus()">3人のプロフィール・状態</button>
+ </section>
+ <section id="ending" class="card hidden"></section>
+ <section id="status" class="card hidden"></section>
+ <div class="footer">Re:PERSONA is an original prototype. Illustration placeholders are used in this build.</div>
+</div>
+<script>
+// Mind System v1.1: 感情・心理・記憶・成長をキャラクターごとに保持する
+function createMind(personality, values){
+ return {
+  personality:{base:{...personality},current:{...personality},growthHistory:[]},
+  values:{...values},
+  emotions:{joy:0,sadness:0,anger:0,anxiety:0,loneliness:0,jealousy:0,relief:0,expectation:0},
+  psychology:{selfEsteem:50,security:50,belonging:50,independence:50,trustInOthers:50,stress:25},
+  memories:[],growthSignals:{},intentions:[],lastEmotionalEvent:null
+ };
+}
+const people=[
+ {id:"mizuki",name:"白石 美月",age:24,job:"会社員",type:"知的・慎重",icon:"🌙",trust:35,close:20,ind:45,stress:25,
+  intro:"黒髪に眼鏡。几帳面で、他人に弱みを見せるのが苦手。自分のことは自分で決めたいと思っている。",
+  lines:["「管理人さん、ですね。施設のルールは確認しました。必要なことがあれば、こちらから伝えます」","「気にかけてくれるのはありがたいです。でも、何でも手伝ってもらうつもりはありません」","「……今日は少しだけ、話を聞いてもらってもいいですか」"],mind:createMind({sociability:40,dependence:35,independence:85,emotionalExpression:25,caution:90},{stability:90,freedom:70,connection:75,achievement:85,privateTime:90})},
+ {id:"hiyori",name:"桜庭 ひより",age:22,job:"フリーランス",type:"明るく社交的",icon:"☀️",trust:40,close:30,ind:30,stress:35,
+  intro:"栗色のショートヘア。人懐っこく明るいが、ひとりで抱え込んでしまうこともある。",
+  lines:["「わあ、新しい管理人さん？ ひよりです！ これからよろしくお願いしますね！」","「誰かと一緒だと頑張れるんです。でも、ちゃんと一人でもできるようになりたいな」","「今日は自分で決めてみました。ちょっと不安だけど、見ていてください！」"],mind:createMind({sociability:90,dependence:85,independence:55,emotionalExpression:95,caution:35,curiosity:90},{stability:45,freedom:75,connection:95,achievement:75,recognition:85,privateTime:40})},
+ {id:"rin",name:"黒瀬 凛",age:26,job:"デザイナー",type:"クール・自立型",icon:"❄️",trust:25,close:15,ind:65,stress:20,
+  intro:"青みがかった髪。自分のペースを大切にし、過度に干渉されることを好まない。",
+  lines:["「黒瀬凛。必要以上に干渉しないでくれれば、それでいい」","「私の考えを聞く気があるなら、話す。決めつけるなら時間の無駄」","「……あなたは、思ったより話が通じる人なのかもしれない」"],mind:createMind({sociability:30,dependence:25,independence:95,emotionalExpression:20,caution:80,curiosity:75},{stability:55,freedom:100,connection:65,achievement:95,recognition:35,privateTime:100})}
+];
+let state={name:"ユウ",day:1,action:0,selected:0,visited:{},log:[],relationships:{"mizuki_hiyori":{friendship:40,trust:40,respect:60,dissatisfaction:0},"mizuki_rin":{friendship:35,trust:45,respect:70,dissatisfaction:0},"hiyori_rin":{friendship:45,trust:40,respect:60,dissatisfaction:0}},lifeTrace:[],lastAutonomousPair:null};
+const $=id=>document.getElementById(id);
+function show(id){["start","game","ending","status"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
+function resetMinds(){
+ const defaults=[
+  createMind({sociability:40,dependence:35,independence:85,emotionalExpression:25,caution:90},{stability:90,freedom:70,connection:75,achievement:85,privateTime:90}),
+  createMind({sociability:90,dependence:85,independence:55,emotionalExpression:95,caution:35,curiosity:90},{stability:45,freedom:75,connection:95,achievement:75,recognition:85,privateTime:40}),
+  createMind({sociability:30,dependence:25,independence:95,emotionalExpression:20,caution:80,curiosity:75},{stability:55,freedom:100,connection:65,achievement:95,recognition:35,privateTime:100})
+ ];people.forEach((p,i)=>p.mind=defaults[i]);
+}
+function begin(){state.name=$("playerName").value.trim()||"ユウ";state.day=1;state.action=0;state.visited={};state.log=[];resetMinds();show("game");render("intro")}
+function bars(){ $("stats").innerHTML=people.map(p=>`<div style="margin:13px 0"><b>${p.icon} ${p.name}</b><div class="barrow"><span>信頼</span><div class="bar"><div class="fill" style="width:${p.trust}%"></div></div><span>${p.trust}</span></div><div class="barrow"><span>親密</span><div class="bar"><div class="fill" style="width:${p.close}%"></div></div><span>${p.close}</span></div><div class="barrow"><span>自立</span><div class="bar"><div class="fill" style="width:${p.ind}%"></div></div><span>${p.ind}</span></div><div class="barrow"><span>負担</span><div class="bar"><div class="fill" style="width:${p.stress}%"></div></div><span>${p.stress}</span></div></div>`).join("")}
+function remember(character, memory){
+ if(!character.mind) character.mind=createMind({},{});
+ if(!character.mind.memories.some(m=>m.id===memory.id)) character.mind.memories.push(memory);
+}
+function applyMindEffects(character, emotions={}, psychology={}){
+ const m=character.mind;
+ Object.entries(emotions).forEach(([k,v])=>{if(k in m.emotions)m.emotions[k]=clamp(m.emotions[k]+v)});
+ Object.entries(psychology).forEach(([k,v])=>{if(k in m.psychology)m.psychology[k]=clamp(m.psychology[k]+v)});
+ m.lastEmotionalEvent={day:state.day,action:state.action};
+}
+function addGrowth(character, signal, amount){
+ character.mind.growthSignals[signal]=(character.mind.growthSignals[signal]||0)+amount;
+}
+function processGrowth(character){
+ const m=character.mind;
+ const rules={independence:{trait:"independence",threshold:100,change:1},trustingOthers:{trait:"caution",threshold:100,change:-1},expressingFeelings:{trait:"emotionalExpression",threshold:100,change:1}};
+ Object.entries(rules).forEach(([signal,r])=>{
+  if((m.growthSignals[signal]||0)<r.threshold)return;
+  const before=m.personality.current[r.trait]; if(typeof before!=="number"){m.growthSignals[signal]-=r.threshold;return;}
+  const base=m.personality.base[r.trait]; const after=clamp(Math.max(base-20,Math.min(base+20,before+r.change)));
+  if(after!==before){m.personality.current[r.trait]=after;m.personality.growthHistory.push({day:state.day,trait:r.trait,before,after,reason:signal});}
+  m.growthSignals[signal]-=r.threshold;
+ });
+}
+function dailyMindUpdate(){
+ const decay={joy:8,sadness:3,anger:2,anxiety:3,loneliness:2,jealousy:1,relief:5,expectation:4};
+ people.forEach(p=>{
+  if(!p.mind)p.mind=createMind({},{});
+  Object.entries(decay).forEach(([k,v])=>{p.mind.emotions[k]=Math.max(0,p.mind.emotions[k]-v)});
+  p.mind.memories.forEach(m=>{if(m.importance<70)m.strength=Math.max(0,m.strength-(m.type==="daily"?2:1))});
+  p.mind.memories=p.mind.memories.filter(m=>m.importance>=70||m.strength>=5||state.day-m.day<=7);
+  processGrowth(p);
+ });
+}
+function updateMindSummary(){
+ const el=$("mindSummary"); if(!el)return;
+ const lines=people.map(p=>{const m=p.mind;const latest=m.memories[m.memories.length-1];const feeling=Object.entries(m.emotions).sort((a,b)=>b[1]-a[1])[0];return `<p><b>${p.icon} ${p.name}</b><br>感情の傾向：${feeling&&feeling[1]>0?({joy:"喜び",sadness:"悲しみ",anger:"怒り",anxiety:"不安",loneliness:"孤独",jealousy:"嫉妬",relief:"安心",expectation:"期待"}[feeling[0]]):"落ち着いている"}　／　記憶 ${m.memories.length}件<br>${latest?`最近の記憶：${latest.interpretation}`:"まだ強く残る記憶はありません。"}</p>`}).join("");
+ el.innerHTML=lines;
+}
+function recordChoiceMemory(p,kind){
+ const definitions={listen:{description:"管理人が自分の話を最後まで聞いてくれた",interpretation:"自分の気持ちを受け止めてもらえた",emotions:{relief:18,joy:10},psychology:{security:2,trustInOthers:2}},support:{description:"管理人が自分の挑戦を応援してくれた",interpretation:"自分の意思を尊重してもらえた",emotions:{joy:12,expectation:12},psychology:{selfEsteem:2,independence:1}},space:{description:"管理人が自分の時間を尊重してくれた",interpretation:"無理に踏み込まずにいてくれた",emotions:{relief:12},psychology:{security:1,independence:2}}};
+ const d=definitions[kind];applyMindEffects(p,d.emotions,d.psychology);
+ remember(p,{id:`${state.day}_${state.action}_${p.id}_${kind}`,day:state.day,type:"interaction",description:d.description,interpretation:d.interpretation,participants:[p.id,"protagonist"],witnessedBy:[p.id,"protagonist"],importance:35,strength:35,visibility:"witnessed",recallCount:0});
+ if(kind==="support")addGrowth(p,"independence",12);
+ if(kind==="listen")addGrowth(p,"trustingOthers",8);
+ if(kind==="space")addGrowth(p,"independence",8);
+}
+function pairKey(a,b){return [a.id,b.id].sort().join("_");}
+function relationshipBetween(a,b){
+ const key=pairKey(a,b);
+ if(!state.relationships)state.relationships={};
+ if(!state.relationships[key])state.relationships[key]={friendship:40,trust:40,respect:50,dissatisfaction:0};
+ return state.relationships[key];
+}
+function weightedPick(items){
+ const total=items.reduce((n,x)=>n+Math.max(0,x.weight),0);
+ let roll=Math.random()*total;
+ for(const item of items){roll-=Math.max(0,item.weight);if(roll<=0)return item;}
+ return items[items.length-1];
+}
+function makeAutonomousEvent(a,b,rel){
+ const stressA=a.mind.psychology.stress, stressB=b.mind.psychology.stress;
+ const lonelinessA=a.mind.emotions.loneliness, lonelinessB=b.mind.emotions.loneliness;
+ const candidates=[
+  {type:"casual",weight:42,title:"何気ない会話",dialogue:["「そういえば、最近どう？」","「うん。少しずつ、この場所にも慣れてきたかな」"],result:"何気ない会話を交わした。特別な話題ではなかったけれど、同じ時間を過ごすことが少し自然になった。",delta:2,trust:1,emotion:4,importance:24},
+  {type:"相談",weight:18+Math.round((stressA+stressB)/18),title:"小さな相談",dialogue:[`「${a.id==="hiyori"?"ちょっと聞いてほしいことがあって……":"少し相談してもいい？"}」`,`「うまく答えられるかわからないけど、話してみて」`],result:"一人が悩みを打ち明け、もう一人はすぐに答えを出そうとせず話を聞いた。",delta:4,trust:4,emotion:8,importance:48},
+  {type:"共同作業",weight:18,title:"一緒に作業",dialogue:["「それ、手伝おうか？」","「助かる。じゃあ、こっちはお願いしてもいい？」"],result:"二人で小さな用事を片づけた。相手の得意なことや、気遣いに気づく時間になった。",delta:3,trust:2,emotion:5,importance:35},
+  {type:"すれ違い",weight:Math.max(5,18-rel.friendship/5),title:"小さなすれ違い",dialogue:["「そういう意味で言ったんじゃないんだけど」","「……ごめん。少し言い方がよくなかった」"],result:"言葉の受け取り方が少しずれた。大きな喧嘩にはならなかったが、互いに考える余地が残った。",delta:-2,trust:-1,emotion:-2,importance:38}
+ ];
+ if(lonelinessA+lonelinessB>25)candidates.push({type:"寄り添い",weight:15,title:"そっと寄り添う",dialogue:["「今日は静かだね。隣にいてもいい？」","「うん。話さなくても大丈夫だよ」"],result:"無理に励ますことなく、同じ場所で静かな時間を過ごした。",delta:5,trust:3,emotion:10,importance:50});
+ return weightedPick(candidates);
+}
+function runAutonomousLife(){
+ // プレイヤーの行動とは独立して、住人同士の交流を1件シミュレートする。
+ const pairs=[[people[0],people[1]],[people[0],people[2]],[people[1],people[2]]];
+ let options=pairs.map(([a,b])=>{const r=relationshipBetween(a,b);let weight=35+(100-r.friendship)*.18+a.mind.emotions.loneliness*.12+b.mind.emotions.loneliness*.12;if(state.lastAutonomousPair===pairKey(a,b))weight*=.35;return {a,b,weight};});
+ let pair=weightedPick(options);if(!pair)pair=options[0];
+ const {a,b}=pair, rel=relationshipBetween(a,b), event=makeAutonomousEvent(a,b,rel);
+ const exchange={id:`auto_${state.day}_${pairKey(a,b)}_${event.type}`,day:state.day,type:event.type,title:event.title,participants:[a.id,b.id],dialogue:event.dialogue,result:event.result,knownToPlayer:false};
+ // 二人は同じ出来事を、それぞれ異なる受け止め方で記憶する。
+ const interpretations={mizuki:event.type==="相談"?"頼ってもらえたことが、少しうれしかった。":"相手の考え方を、前より少し理解できた気がする。",hiyori:event.type==="すれ違い"?"ちょっと気まずかったけれど、話せてよかった。":"一緒に過ごせてうれしかった。また話したいな。",rin:event.type==="相談"?"必要とされたのなら、応えられてよかった。":"無理に気を遣わずに過ごせる相手かもしれない。"};
+ [a,b].forEach((person,index)=>{
+  const interpretation=interpretations[person.id];
+  remember(person,{id:exchange.id+"_"+person.id,day:state.day,type:"relationship",description:`${a.name}と${b.name}の間で「${event.title}」があった。`,interpretation,participants:[a.id,b.id],witnessedBy:[a.id,b.id],importance:event.importance,strength:event.importance,visibility:"witnessed",recallCount:0,subjectiveView:index===0?"自分から見た出来事":"相手との間で起きた出来事",conversation:event.dialogue,otherParticipant:index===0?b.id:a.id});
+  applyMindEffects(person,{joy:event.emotion>0?event.emotion:0,relief:event.type==="相談"||event.type==="寄り添い"?4:0,anxiety:event.type==="すれ違い"?3:0},{security:event.type==="寄り添い"?2:0,trustInOthers:event.trust>0?1:0});
+ });
+ rel.friendship=clamp(rel.friendship+event.delta);rel.trust=clamp(rel.trust+event.trust);if(event.delta<0)rel.dissatisfaction=clamp(rel.dissatisfaction+2);else rel.dissatisfaction=clamp(rel.dissatisfaction-1);
+ state.lastAutonomousPair=pairKey(a,b);
+ state.log.push(`${a.name}と${b.name}：${event.title}`);
+ state.lifeTrace=state.lifeTrace||[];
+ state.lifeTrace.unshift({day:state.day,text:`${a.name}と${b.name}が${event.title}を過ごしたようだ。`,detail:event.result,known:false});
+ state.lifeTrace=state.lifeTrace.slice(0,8);
+ updateLifeTrace();
+}
+function updateLifeTrace(){
+ const el=$("lifeTrace");if(!el)return;
+ const traces=state.lifeTrace||[];
+ el.innerHTML=traces.length?traces.slice(0,3).map(x=>`<p><span class="pill">${x.day}日目</span><b>${x.text}</b><br>${x.detail}</p>`).join(""):'まだ目立った変化はありません。あなたの知らない時間にも、住人たちの生活は続いています。';
+}
+
+function render(mode){
+ $("dayLabel").textContent=`DAY ${String(state.day).padStart(2,"0")} / 03`;
+ $("actions").textContent=`行動 ${state.action+1} / 3`;bars();
+ if(mode==="intro"){
+  $("period").textContent="朝・共有リビング";$("sceneTitle").textContent="新しい管理人";
+  $("story").innerHTML=`${state.name}が管理人として着任した朝。共有リビングには、すでに3人の住人が集まっていた。<br><br>まずは、それぞれに挨拶をしてみよう。`;
+  $("choices").innerHTML=people.map((p,i)=>`<button class="choice" onclick="meet(${i})">${p.icon} ${p.name}に挨拶する</button>`).join("");updateMindSummary();updateLifeTrace();
+ }else if(mode==="event"){ }
+}
+function meet(i){
+ state.selected=i;let p=people[i];let n=state.visited[p.id]||0;
+ let remembered=(p.mind?.memories||[]).filter(m=>m.type==="relationship"&&m.conversation&&m.recallCount<2).sort((a,b)=>b.day-a.day)[0];
+ let recallText="";
+ if(remembered){const other=people.find(q=>q.id===remembered.otherParticipant);recallText=`<div class="card" style="background:#201d2d"><span class="pill">ふと思い出したこと</span><p>${other?other.name:"住人"}との会話がよみがえった。</p><p>「${remembered.conversation[0]}」</p><p>「${remembered.conversation[1]}」</p><p class="muted">${remembered.interpretation}</p></div>`;remembered.recallCount++;}
+ $("sceneTitle").textContent=p.name+"との会話";
+ $("period").textContent=["朝・共有リビング","昼・施設の中庭","夜・ラウンジ"][state.action];
+ $("story").innerHTML=`<div class="speaker">${p.name}</div>${p.lines[Math.min(n,2)]}<br><br>${p.intro}${recallText}`;
+ $("choices").innerHTML=`<p class="muted">どう接しますか？</p>
+ <button class="choice" onclick="choose('listen')">① 相手の話を最後まで聞く</button>
+ <button class="choice" onclick="choose('support')">② 自分で決められるよう応援する</button>
+ <button class="choice" onclick="choose('space')">③ 今はそっとしておく</button>`;
+}
+function choose(kind){
+ let p=people[state.selected];
+ recordChoiceMemory(p,kind);
+ if(kind==="listen"){p.trust+=8;p.close+=5;p.stress-=4;state.log.push(p.name+"の話を聞いた");}
+ if(kind==="support"){p.ind+=8;p.trust+=4;p.stress-=2;state.log.push(p.name+"の挑戦を応援した");}
+ if(kind==="space"){p.ind+=4;p.trust+=2;p.close-=1;state.log.push(p.name+"の時間を尊重した");}
+ p.trust=clamp(p.trust);p.close=clamp(p.close);p.ind=clamp(p.ind);p.stress=clamp(p.stress);
+ state.visited[p.id]=(state.visited[p.id]||0)+1;state.action++;
+ if(state.action>=3){if(state.day>=3){finish();return;}state.day++;state.action=0;dailyMindUpdate();runAutonomousLife();dayEvent();return;}
+ $("story").innerHTML=`${p.name}は小さくうなずいた。<br><br>「${kind==="listen"?"聞いてくれてありがとう。少し気持ちが軽くなりました。":kind==="support"?"自分でやってみます。応援してくれると心強いです。":"ありがとう。少し考える時間がほしかったんです。"}」<br><br><span class="muted">選択が関係性に反映されました。</span>`;
+ bars();updateMindSummary();$("actions").textContent=`行動 ${state.action+1} / 3`;
+ $("choices").innerHTML=`<p class="muted">次の行動を選んでください。</p>`+people.map((q,i)=>`<button class="choice" onclick="meet(${i})">${q.icon} ${q.name}と過ごす</button>`).join("");
+}
+function dayEvent(){
+ let messages={2:"2日目。昨日の会話を覚えていた住人が、あなたに声をかけてきた。少しずつ、ここでの暮らしが動き始めている。",3:"3日目。3人がリビングに集まり、これからの共同生活について話し合うことになった。あなたの接し方は、それぞれの心に小さな変化を残している。"};
+ $("period").textContent="朝・共有リビング";$("sceneTitle").textContent=state.day+"日目の朝";$("story").innerHTML=messages[state.day];$("actions").textContent="行動 1 / 3";
+ $("choices").innerHTML=people.map((p,i)=>`<button class="choice" onclick="meet(${i})">${p.icon} ${p.name}と話す</button>`).join("");bars();updateMindSummary();updateLifeTrace();
+}
+function finish(){
+ let sum=people.reduce((a,p)=>a+p.trust+p.close,0);
+ let title=sum>330?"穏やかな共同生活":sum>270?"少しずつ育つ信頼":"それぞれの新しい一歩";
+ $("dayLabel").textContent="PROLOGUE CLEAR";show("ending");
+ $("ending").innerHTML=`<span class="pill">3日間のプロローグ完了</span><h2 style="margin-top:15px">${title}</h2><p class="dialogue">3日間の暮らしを通じて、${state.name}と3人の間には小さな変化が生まれた。<br><br>まだ始まったばかりの共同生活。これからどんな関係を築いていくのかは、あなたの選択次第だ。</p><h3>最終ステータス</h3>${people.map(p=>`<p>${p.icon} ${p.name}　信頼 ${p.trust}／親密 ${p.close}／自立 ${p.ind}</p>`).join("")}<button onclick="restart()">もう一度プレイ</button><button class="secondary" onclick="showStatus()">ステータスを見る</button>`;
+ localStorage.setItem("rep_last",JSON.stringify(state));
+}
+function clamp(n){return Math.max(0,Math.min(100,n))}
+function saveGame(){localStorage.setItem("rep_save",JSON.stringify({version:"1.2",state,people}));alert("この端末にセーブしました。")}
+function loadGame(){let raw=localStorage.getItem("rep_save");if(!raw){alert("セーブデータがありません。");return}try{let d=JSON.parse(raw);state=d.state;if(!state.relationships)state.relationships={"mizuki_hiyori":{friendship:40,trust:40,respect:60,dissatisfaction:0},"mizuki_rin":{friendship:35,trust:45,respect:70,dissatisfaction:0},"hiyori_rin":{friendship:45,trust:40,respect:60,dissatisfaction:0}};if(!state.lifeTrace)state.lifeTrace=[];d.people.forEach((p,i)=>{Object.assign(people[i],p);if(!people[i].mind)people[i].mind=createMind({},{});});show("game");dayEvent();updateMindSummary();}catch(e){alert("セーブデータを読み込めませんでした。")}}
+function showStatus(){show("status");$("status").innerHTML="<h2>住人プロフィール</h2>"+people.map(p=>`<div style="margin:15px 0"><h3>${p.icon} ${p.name}（${p.age}歳）</h3><p class="muted">${p.job}／${p.type}<br>${p.intro}</p><p>信頼 ${p.trust}・親密 ${p.close}・自立 ${p.ind}・負担 ${p.stress}</p><p class="muted">記憶：${p.mind?.memories?.length||0}件／安心感：${p.mind?.psychology?.security??50}／自尊心：${p.mind?.psychology?.selfEsteem??50}</p>${(p.mind?.memories||[]).slice(-3).reverse().map(m=>`<p class="muted">・${m.interpretation}</p>`).join("")}</div>`).join("")+'<h3>住人同士の関係</h3>'+Object.entries(state.relationships||{}).map(([k,r])=>`<p class="muted">${k.replace('_',' ↔ ')}：友情 ${r.friendship}／信頼 ${r.trust}</p>`).join('')+'<button onclick="show(\'game\')">ゲームに戻る</button><button class="secondary" onclick="show(\'start\')">タイトルへ</button>'}
+function restart(){people.forEach((p,i)=>Object.assign(p,[{trust:35,close:20,ind:45,stress:25},{trust:40,close:30,ind:30,stress:35},{trust:25,close:15,ind:65,stress:20}][i]));begin()}
+</script>
+</body></html>
